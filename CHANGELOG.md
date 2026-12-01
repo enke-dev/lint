@@ -1,5 +1,7 @@
 # @enke/lint
 
+## [0.13.24](https://github.com/enke-dev/lint/compare/0.13.23...0.13.24) (2026-12-01)
+
 ## [0.13.23](https://github.com/enke-dev/lint/compare/0.13.22...0.13.23) (2026-11-25)
 
 ## [0.13.22](https://github.com/enke-dev/lint/compare/0.13.21...0.13.22) (2026-11-16)
