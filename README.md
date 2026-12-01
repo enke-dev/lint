@@ -10,7 +10,7 @@ In the near future this might hold a configuration for [Oxlint](https://oxc.rs/d
 Make sure to install the necessary peer dependencies:
 
 ```bash
-npm i -D @enke.dev/lint eslint prettier @awmottaz/prettier-plugin-void-html
+npm i -D @enke.dev/lint eslint prettier@3.9 @awmottaz/prettier-plugin-void-html
 ```
 
 For Typescript support, additionally install:
