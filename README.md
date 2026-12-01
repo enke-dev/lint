@@ -16,8 +16,10 @@ npm i -D @enke.dev/lint eslint prettier@3.9 @awmottaz/prettier-plugin-void-html
 For Typescript support, additionally install:
 
 ```bash
-npm i -D jiti typescript typescript-eslint
+npm i -D jiti typescript@6.0.3 typescript-eslint
 ```
+
+Versions are given where the latest release is not supported yet.
 
 For React and Next.js support (the `react` / `next` configs and the `reactApp` / `nextApp` presets), additionally install:
 
