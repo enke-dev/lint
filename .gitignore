@@ -1,18 +1,4 @@
 .DS_Store
 
 /node_modules
-
-/eslint.config.d.ts
-/eslint.config.js
-
-/configs/eslint/*.d.ts
-/configs/eslint/*.js
-
-/presets/eslint/*.d.ts
-/presets/eslint/*.js
-
-/prettier.config.d.ts
-/prettier.config.js
-
-/stylelint.config.d.ts
-/stylelint.config.js
+/dist

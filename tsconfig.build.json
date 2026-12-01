@@ -1,4 +1,8 @@
 {
   "extends": "./tsconfig.json",
-  "exclude": ["./node_modules", "test/", "test.*.config.ts", "test.run.node.ts", "test.run.bun.ts"]
+  "compilerOptions": {
+    "outDir": "dist",
+    "rootDir": "."
+  },
+  "exclude": ["./node_modules", "./dist", "test/", "test.*.config.ts", "test.run.*.ts"]
 }

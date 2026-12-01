@@ -8,76 +8,72 @@
     "url": "git+https://github.com/enke-dev/lint.git"
   },
   "files": [
-    "*.config.js",
-    "*.config.d.ts",
-    "configs/eslint/*.js",
-    "configs/eslint/*.d.ts",
-    "presets/eslint/*.js",
-    "presets/eslint/*.d.ts",
+    "dist",
     "README.md"
   ],
   "type": "module",
   "packageManager": "npm@11.20.0",
-  "main": "eslint.config.js",
-  "types": "eslint.config.d.ts",
+  "main": "dist/eslint.config.js",
+  "types": "dist/eslint.config.d.ts",
   "exports": {
     ".": {
-      "types": "./eslint.config.d.ts",
-      "default": "./eslint.config.js"
+      "types": "./dist/eslint.config.d.ts",
+      "default": "./dist/eslint.config.js"
     },
     "./eslint/node": {
-      "types": "./configs/eslint/node.config.d.ts",
-      "default": "./configs/eslint/node.config.js"
+      "types": "./dist/configs/eslint/node.config.d.ts",
+      "default": "./dist/configs/eslint/node.config.js"
     },
     "./eslint/bun": {
-      "types": "./configs/eslint/bun.config.d.ts",
-      "default": "./configs/eslint/bun.config.js"
+      "types": "./dist/configs/eslint/bun.config.d.ts",
+      "default": "./dist/configs/eslint/bun.config.js"
     },
     "./eslint/lit": {
-      "types": "./configs/eslint/lit.config.d.ts",
-      "default": "./configs/eslint/lit.config.js"
+      "types": "./dist/configs/eslint/lit.config.d.ts",
+      "default": "./dist/configs/eslint/lit.config.js"
     },
     "./eslint/html": {
-      "types": "./configs/eslint/html.config.d.ts",
-      "default": "./configs/eslint/html.config.js"
+      "types": "./dist/configs/eslint/html.config.d.ts",
+      "default": "./dist/configs/eslint/html.config.js"
     },
     "./eslint/json": {
-      "types": "./configs/eslint/json.config.d.ts",
-      "default": "./configs/eslint/json.config.js"
+      "types": "./dist/configs/eslint/json.config.d.ts",
+      "default": "./dist/configs/eslint/json.config.js"
     },
     "./eslint/react": {
-      "types": "./configs/eslint/react.config.d.ts",
-      "default": "./configs/eslint/react.config.js"
+      "types": "./dist/configs/eslint/react.config.d.ts",
+      "default": "./dist/configs/eslint/react.config.js"
     },
     "./eslint/next": {
-      "types": "./configs/eslint/next.config.d.ts",
-      "default": "./configs/eslint/next.config.js"
+      "types": "./dist/configs/eslint/next.config.d.ts",
+      "default": "./dist/configs/eslint/next.config.js"
     },
     "./eslint/presets/lit-app": {
-      "types": "./presets/eslint/lit-app.preset.d.ts",
-      "default": "./presets/eslint/lit-app.preset.js"
+      "types": "./dist/presets/eslint/lit-app.preset.d.ts",
+      "default": "./dist/presets/eslint/lit-app.preset.js"
     },
     "./eslint/presets/frontend": {
-      "types": "./presets/eslint/frontend.preset.d.ts",
-      "default": "./presets/eslint/frontend.preset.js"
+      "types": "./dist/presets/eslint/frontend.preset.d.ts",
+      "default": "./dist/presets/eslint/frontend.preset.js"
     },
     "./eslint/presets/node-library": {
-      "types": "./presets/eslint/node-library.preset.d.ts",
-      "default": "./presets/eslint/node-library.preset.js"
+      "types": "./dist/presets/eslint/node-library.preset.d.ts",
+      "default": "./dist/presets/eslint/node-library.preset.js"
     },
     "./eslint/presets/bun-library": {
-      "types": "./presets/eslint/bun-library.preset.d.ts",
-      "default": "./presets/eslint/bun-library.preset.js"
+      "types": "./dist/presets/eslint/bun-library.preset.d.ts",
+      "default": "./dist/presets/eslint/bun-library.preset.js"
     },
     "./eslint/presets/react-app": {
-      "types": "./presets/eslint/react-app.preset.d.ts",
-      "default": "./presets/eslint/react-app.preset.js"
+      "types": "./dist/presets/eslint/react-app.preset.d.ts",
+      "default": "./dist/presets/eslint/react-app.preset.js"
     },
     "./eslint/presets/next-app": {
-      "types": "./presets/eslint/next-app.preset.d.ts",
-      "default": "./presets/eslint/next-app.preset.js"
+      "types": "./dist/presets/eslint/next-app.preset.d.ts",
+      "default": "./dist/presets/eslint/next-app.preset.js"
     },
-    "./*": "./*"
+    "./package.json": "./package.json",
+    "./*": "./dist/*"
   },
   "scripts": {
     "check": "tsc -p tsconfig.build.json --noEmit",
@@ -88,7 +84,7 @@
     "test:bun": "bun test ./test.run.bun.ts",
     "inspect": "eslint-config-inspector --config eslint.config.ts",
     "dev": "tsc -p tsconfig.build.json --watch",
-    "build": "tsc -p tsconfig.build.json"
+    "build": "rm -rf dist && tsc -p tsconfig.build.json"
   },
   "author": {
     "name": "David Enke",
