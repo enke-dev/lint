@@ -45,6 +45,18 @@
       "types": "./configs/eslint/json.config.d.ts",
       "default": "./configs/eslint/json.config.js"
     },
+    "./eslint/react": {
+      "types": "./configs/eslint/react.config.d.ts",
+      "default": "./configs/eslint/react.config.js"
+    },
+    "./eslint/next": {
+      "types": "./configs/eslint/next.config.d.ts",
+      "default": "./configs/eslint/next.config.js"
+    },
+    "./eslint/presets/lit-app": {
+      "types": "./presets/eslint/lit-app.preset.d.ts",
+      "default": "./presets/eslint/lit-app.preset.js"
+    },
     "./eslint/presets/frontend": {
       "types": "./presets/eslint/frontend.preset.d.ts",
       "default": "./presets/eslint/frontend.preset.js"
@@ -56,6 +68,14 @@
     "./eslint/presets/bun-library": {
       "types": "./presets/eslint/bun-library.preset.d.ts",
       "default": "./presets/eslint/bun-library.preset.js"
+    },
+    "./eslint/presets/react-app": {
+      "types": "./presets/eslint/react-app.preset.d.ts",
+      "default": "./presets/eslint/react-app.preset.js"
+    },
+    "./eslint/presets/next-app": {
+      "types": "./presets/eslint/next-app.preset.d.ts",
+      "default": "./presets/eslint/next-app.preset.js"
     },
     "./*": "./*"
   },
@@ -84,11 +104,27 @@
   },
   "peerDependencies": {
     "@awmottaz/prettier-plugin-void-html": "^2.3.0",
+    "@eslint-react/eslint-plugin": "^5.30.7",
+    "@next/eslint-plugin-next": "^16.4.6",
     "eslint": "^10.16.0",
+    "eslint-plugin-jsx-a11y-x": "^0.2.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
     "prettier": "^3.10.1",
     "typescript": "6.0.3"
   },
   "peerDependenciesMeta": {
+    "@eslint-react/eslint-plugin": {
+      "optional": true
+    },
+    "@next/eslint-plugin-next": {
+      "optional": true
+    },
+    "eslint-plugin-jsx-a11y-x": {
+      "optional": true
+    },
+    "eslint-plugin-react-hooks": {
+      "optional": true
+    },
     "typescript": {
       "optional": true
     }
@@ -121,12 +157,18 @@
   },
   "devDependencies": {
     "@awmottaz/prettier-plugin-void-html": "2.3.0",
+    "@eslint-react/eslint-plugin": "5.30.7",
     "@eslint/config-inspector": "3.5.0",
+    "@next/eslint-plugin-next": "16.4.6",
     "@types/node": "26.6.11",
+    "@types/react": "19.3.3",
     "eslint": "10.16.0",
+    "eslint-plugin-jsx-a11y-x": "0.2.0",
+    "eslint-plugin-react-hooks": "7.1.1",
     "jiti": "2.7.0",
     "npm-run-all2": "9.1.0",
     "prettier": "3.10.1",
+    "react": "19.3.1",
     "stylelint": "18.1.0",
     "stylelint-config-standard-scss": "18.0.0",
     "stylelint-order": "9.0.0",

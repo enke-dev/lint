@@ -55,21 +55,32 @@ export interface TypescriptOptions {
   // covered by one will error unless `parserOptions.projectService.allowDefaultProject` is
   // configured. Slower than the syntactic-only default.
   typeChecked?: boolean;
+  // Lint `.jsx` / `.tsx` files as well, e.g. for React apps.
+  jsx?: boolean;
+  // Extensions relative imports must end with, the first one used by the autofix. An empty
+  // list forbids extensions instead, e.g. for Next.js apps importing `./Button`.
+  importExtensions?: readonly string[];
 }
+
+// relative specifiers (`\x2F` is `/`, esquery-safe), with any or a script extension
+const relativePattern = '^\\.{1,2}\\x2F';
+const anyExtensionPattern = '\\.\\w+$';
+const scriptExtensionPattern = `${relativePattern}.*\\.(c|m)?(j|t)sx?$`;
+const scriptExtensionMessage = 'Relative imports must not end with a script extension.';
 
 // JavaScript / TypeScript base config, parametrised by runtime target.
 //
-// Relative imports always carry the emitted `.js` extension: tsc emits `.js`, and
+// Relative imports carry the emitted `.js` extension by default: tsc emits `.js`, and
 // runtimes that execute TypeScript directly (bun, ts-node, --experimental-strip-types)
 // resolve a `.js` specifier back to the neighbouring `.ts` source anyway. `runtime`
 // therefore only switches the resolver, so bun builtins (`bun:test`, `bun:sqlite`) are
 // recognised rather than flagged as unresolved.
 export function typescript(
   runtime: 'node' | 'bun',
-  { typeChecked = false }: TypescriptOptions = {}
+  { typeChecked = false, jsx = false, importExtensions = ['js'] }: TypescriptOptions = {}
 ): ConfigWithExtends {
   return {
-    files: ['**/*.js', '**/*.ts'],
+    files: jsx ? ['**/*.js', '**/*.jsx', '**/*.ts', '**/*.tsx'] : ['**/*.js', '**/*.ts'],
     extends: [
       eslintPluginJs.configs.recommended,
       ...(typeChecked ? eslintTs.configs.strictTypeChecked : eslintTs.configs.strict),
@@ -106,8 +117,26 @@ export function typescript(
       'simple-import-sort/imports': ['error', { groups: importSortGroups }],
       'simple-import-sort/exports': 'error',
       // import extensions
-      'import-extensions/require-extensions': ['error', { expectedExtensions: ['js'] }],
-      'import-extensions/require-index': ['error', { expectedExtensions: ['js'] }],
+      ...(importExtensions.length > 0
+        ? {
+            'import-extensions/require-extensions': [
+              'error',
+              { expectedExtensions: importExtensions },
+            ],
+            'import-extensions/require-index': ['error', { expectedExtensions: importExtensions }],
+            // `import-extensions` skips dynamic imports
+            'no-restricted-syntax': [
+              'error',
+              {
+                selector: `ImportExpression > Literal.source[value=/${relativePattern}/]:not([value=/${anyExtensionPattern}/])`,
+                message: `Relative imports must end with ${importExtensions.map(extension => `.${extension}`).join(' or ')}.`,
+              },
+            ],
+          }
+        : {
+            'import-extensions/require-extensions': 'off',
+            'import-extensions/require-index': 'off',
+          }),
 
       // import rules
       'import/enforce-node-protocol-usage': ['error', 'always'], // enforce node: import prefix
@@ -116,7 +145,32 @@ export function typescript(
       'import/newline-after-import': 'error',
       'import/no-duplicates': 'error',
       'import/no-unresolved': 'error',
-      'import/extensions': ['error', 'ignorePackages', { ts: 'never', js: 'always' }],
+      'import/extensions': [
+        'error',
+        'ignorePackages',
+        importExtensions.length > 0
+          ? {
+              ts: 'never',
+              ...(jsx && { tsx: 'never' }),
+              ...Object.fromEntries(importExtensions.map(extension => [extension, 'always'])),
+            }
+          : { js: 'never', ts: 'never', ...(jsx && { jsx: 'never', tsx: 'never' }) },
+      ],
+      // `import/extensions` misses e.g. `./Button.js` resolving to `Button.tsx`, and dynamic
+      // imports entirely
+      ...(importExtensions.length === 0 && {
+        'no-restricted-imports': [
+          'error',
+          { patterns: [{ regex: scriptExtensionPattern, message: scriptExtensionMessage }] },
+        ],
+        'no-restricted-syntax': [
+          'error',
+          {
+            selector: `ImportExpression > Literal.source[value=/${scriptExtensionPattern}/]`,
+            message: scriptExtensionMessage,
+          },
+        ],
+      }),
       'prettier/prettier': ['error', {}, { usePrettierrc: true }],
 
       // unused imports

@@ -35,7 +35,7 @@ if (existsSync(pathToGitIgnore)) {
  * Prefer a ready-made preset (`@enke.dev/lint/eslint/presets/*`) or compose the individual
  * single configs (`@enke.dev/lint/eslint/*`) instead.
  *
- * @deprecated Use a preset (`frontend`, `nodeLibrary`, `bunLibrary`) or compose the single
+ * @deprecated Use a preset (`litApp`, `reactApp`, `nextApp`, `nodeLibrary`, `bunLibrary`) or compose the single
  * configs (`node`, `bun`, `lit`, `html`, `json`).
  */
 const config: FlatConfig = defineConfig([

@@ -1,9 +1,16 @@
 import { describe, expect, it } from 'bun:test';
 import { ESLint } from 'eslint';
+import { defineConfig } from 'eslint/config';
+
+import { readFile } from 'node:fs/promises';
 
 import { bun } from './configs/eslint/bun.config.ts';
-import { node, nodeTypeChecked } from './configs/eslint/node.config.ts';
+import { createNode, node, nodeTypeChecked } from './configs/eslint/node.config.ts';
 import type { FlatConfig } from './configs/eslint/typescript.config.ts';
+import { frontend, frontendTypeChecked } from './presets/eslint/frontend.preset.ts';
+import { litApp, litAppTypeChecked } from './presets/eslint/lit-app.preset.ts';
+import { nextApp, nextAppTypeChecked } from './presets/eslint/next-app.preset.ts';
+import { reactApp, reactAppTypeChecked } from './presets/eslint/react-app.preset.ts';
 
 // Runs under bun so the source configs (which import each other via `.js` specifiers) can be
 // imported without a build. Note: the `bun: true` resolver option only changes behaviour under
@@ -37,5 +44,164 @@ describe('type-aware linting', () => {
     expect(messages.map(message => message.ruleId)).toContain(
       '@typescript-eslint/no-floating-promises'
     );
+  });
+});
+
+async function ruleIds(filePath: string, config: FlatConfig): Promise<string[]> {
+  const { messages } = await lint(filePath, config);
+  return messages.map(({ ruleId }) => ruleId ?? '');
+}
+
+// `static|dynamic <specifier>` → rule ids of the import-related messages in a fixture
+async function importRules(
+  filePath: string,
+  config: FlatConfig
+): Promise<Record<string, string[]>> {
+  const importRuleIds = [
+    'import-extensions/require-extensions',
+    'import/extensions',
+    'import/no-unresolved',
+    'no-restricted-imports',
+    'no-restricted-syntax',
+  ];
+  const lines = (await readFile(filePath, 'utf-8')).split('\n');
+  const { messages } = await lint(filePath, config);
+  return messages
+    .filter(({ ruleId }) => ruleId !== null && importRuleIds.includes(ruleId))
+    .reduce<Record<string, string[]>>((imports, { line, ruleId }) => {
+      const source = lines[line - 1] ?? '';
+      const key = `${source.includes('import(') ? 'dynamic' : 'static'} ${/'([^']+)'/.exec(source)?.[1]}`;
+      return { ...imports, [key]: [...(imports[key] ?? []), ruleId ?? ''] };
+    }, {});
+}
+
+describe('base config', () => {
+  it('leaves .jsx / .tsx files to the jsx option', async () => {
+    const { errorCount, messages } = await lint('test/test.react-button.tsx', node);
+    expect(errorCount).toBe(0);
+    expect(messages.map(({ ruleId }) => ruleId)).toEqual([null]);
+  });
+
+  it('requires .js on static and dynamic relative imports by default', async () => {
+    expect(await importRules('test/test.imports.ts', node)).toEqual({
+      'static ./test.answer': ['import-extensions/require-extensions'],
+    });
+  });
+
+  it('forbids extensions on static and dynamic relative imports when configured', async () => {
+    const config = createNode({ importExtensions: [] });
+    expect(await importRules('test/test.imports.ts', config)).toEqual({
+      'dynamic ./test.answer.js': ['no-restricted-syntax'],
+    });
+  });
+});
+
+describe('lit app preset', () => {
+  it('keeps `frontend` as deprecated alias', () => {
+    expect(frontend).toBe(litApp);
+    expect(frontendTypeChecked).toBe(litAppTypeChecked);
+  });
+});
+
+// @eslint-react rules duplicating react-hooks, which are turned off
+const hookDuplicates = ['@eslint-react/rules-of-hooks', '@eslint-react/set-state-in-effect'];
+
+describe('react app preset', () => {
+  it('finds component, hook and a11y issues', async () => {
+    const ids = await ruleIds('test/test.react.tsx', reactApp);
+    expect(ids).toEqual(
+      expect.arrayContaining([
+        '@eslint-react/no-missing-key',
+        'jsx-a11y-x/alt-text',
+        'jsx-a11y-x/click-events-have-key-events',
+        'jsx-a11y-x/no-static-element-interactions',
+        'react-hooks/rules-of-hooks',
+        'react-hooks/set-state-in-effect',
+      ])
+    );
+    expect(ids.filter(id => hookDuplicates.includes(id))).toEqual([]);
+  });
+
+  it('lints components in .jsx and hooks in .ts / .js files', async () => {
+    expect(await ruleIds('test/test.react-list.jsx', reactApp)).toContain(
+      '@eslint-react/no-missing-key'
+    );
+    expect(await ruleIds('test/test.react-hook.ts', reactApp)).toContain(
+      'react-hooks/rules-of-hooks'
+    );
+    expect(await ruleIds('test/test.react-hook.js', reactApp)).toContain(
+      'react-hooks/rules-of-hooks'
+    );
+  });
+
+  it('only skips `rules-of-hooks` in tests, e.g. for the `use` of a Playwright fixture', async () => {
+    expect(await ruleIds('test/playwright/test.fixtures.ts', reactApp)).not.toContain(
+      'react-hooks/rules-of-hooks'
+    );
+    expect(await ruleIds('test/e2e/test.component.spec.tsx', reactApp)).toContain(
+      'jsx-a11y-x/alt-text'
+    );
+  });
+
+  it('adds type-aware react rules in the type-checked variant', async () => {
+    expect(await ruleIds('test/test.react.tsx', reactApp)).not.toContain(
+      '@eslint-react/no-leaked-conditional-rendering'
+    );
+    expect(await ruleIds('test/test.react.tsx', reactAppTypeChecked)).toContain(
+      '@eslint-react/no-leaked-conditional-rendering'
+    );
+  });
+
+  it('requires .js or .jsx extensions on relative imports', async () => {
+    expect(await importRules('test/test.react-imports.tsx', reactApp)).toEqual({
+      'static ./test.react-button': ['import-extensions/require-extensions'],
+      'static ./test.react-button.tsx': ['import/extensions'],
+      'dynamic ./test.react-button': ['no-restricted-syntax'],
+      'dynamic ./test.react-button.tsx': ['import/extensions'],
+    });
+  });
+});
+
+describe('next app preset', () => {
+  // point the pages/app directory lookup at the fixture app
+  const settings = { settings: { next: { rootDir: 'test/next/' } } };
+  const config = defineConfig([...nextApp, settings]);
+
+  it('finds next issues in app router pages', async () => {
+    expect(await ruleIds('test/next/app/page.tsx', config)).toEqual(
+      expect.arrayContaining(['@next/next/no-img-element', '@next/next/no-sync-scripts'])
+    );
+  });
+
+  it('adds type-aware react rules in the type-checked variant', async () => {
+    const typeChecked = defineConfig([...nextAppTypeChecked, settings]);
+    expect(await ruleIds('test/test.react.tsx', typeChecked)).toEqual(
+      expect.arrayContaining([
+        '@eslint-react/no-leaked-conditional-rendering',
+        '@next/next/no-img-element',
+      ])
+    );
+  });
+
+  it('ignores build output and generated types, nested ones too, except `out/`', async () => {
+    const eslint = new ESLint({ overrideConfigFile: true, overrideConfig: config });
+    expect(await eslint.isPathIgnored('.next/server/page.js')).toBe(true);
+    expect(await eslint.isPathIgnored('apps/web/.next/server/page.js')).toBe(true);
+    expect(await eslint.isPathIgnored('out/index.js')).toBe(true);
+    // may be sources in a monorepo
+    expect(await eslint.isPathIgnored('apps/web/out/index.js')).toBe(false);
+    expect(await eslint.isPathIgnored('apps/web/next-env.d.ts')).toBe(true);
+    expect(await eslint.isPathIgnored('apps/web/app/page.tsx')).toBe(false);
+  });
+
+  it('forbids extensions on relative imports', async () => {
+    expect(await importRules('test/test.react-imports.tsx', config)).toEqual({
+      'static ./test.react-button.js': ['no-restricted-imports'],
+      'static ./test.react-button.jsx': ['no-restricted-imports'],
+      'static ./test.react-button.tsx': ['no-restricted-imports', 'import/extensions'],
+      'dynamic ./test.react-button.js': ['no-restricted-syntax'],
+      'dynamic ./test.react-button.jsx': ['no-restricted-syntax'],
+      'dynamic ./test.react-button.tsx': ['import/extensions', 'no-restricted-syntax'],
+    });
   });
 });
