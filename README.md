@@ -37,7 +37,7 @@ Create a `eslint.config.js` (or `eslint.config.ts`) file in the root of your pro
 ### 1. Legacy config
 
 > [!WARNING]
-> The default export is **deprecated**. It bundles `node` + `lit` + `html` + `json` and additionally assumes gitignore-based ignores and this package's own tsconfig root — assumptions that do not hold for every project. Prefer a [preset](#2-presets) or [single configs](#3-single-configs).
+> The default export is **deprecated**. It bundles `node` + `lit` + `html` + `json` and additionally assumes gitignore-based ignores — an assumption that does not hold for every project. Prefer a [preset](#2-presets) or [single configs](#3-single-configs).
 
 ```js
 import config from '@enke.dev/lint';

@@ -29,8 +29,7 @@ if (existsSync(pathToGitIgnore)) {
  * Legacy all-in-one configuration, kept for backwards compatibility.
  *
  * Bundles the `node`, `lit`, `html` and `json` chunks and additionally wires up
- * gitignore-based ignores plus this package's own tsconfig root — assumptions that do not
- * hold for every consumer.
+ * gitignore-based ignores — an assumption that does not hold for every consumer.
  *
  * Prefer a ready-made preset (`@enke.dev/lint/eslint/presets/*`) or compose the individual
  * single configs (`@enke.dev/lint/eslint/*`) instead.
@@ -40,7 +39,6 @@ if (existsSync(pathToGitIgnore)) {
  */
 const config: FlatConfig = defineConfig([
   globalIgnores([...gitIgnoreLines, 'dist/']),
-  setTsConfigRootDir(import.meta.dirname),
   ...node,
   ...lit,
   ...html,
