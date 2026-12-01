@@ -58,7 +58,7 @@ async function importRules(
   config: FlatConfig
 ): Promise<Record<string, string[]>> {
   const importRuleIds = [
-    'import-extensions/require-extensions',
+    'n/file-extension-in-import',
     'import/extensions',
     'import/no-unresolved',
     'no-restricted-imports',
@@ -84,12 +84,13 @@ describe('base config', () => {
 
   it('requires .js on static and dynamic relative imports by default', async () => {
     expect(await importRules('test/test.imports.ts', node)).toEqual({
-      'static ./test.answer': ['import-extensions/require-extensions'],
+      'static ./test.answer': ['n/file-extension-in-import'],
+      'dynamic ./test.answer': ['n/file-extension-in-import'],
     });
   });
 
   it('forbids extensions on static and dynamic relative imports when configured', async () => {
-    const config = createNode({ importExtensions: [] });
+    const config = createNode({ importExtensions: 'never' });
     expect(await importRules('test/test.imports.ts', config)).toEqual({
       'dynamic ./test.answer.js': ['no-restricted-syntax'],
     });
@@ -154,10 +155,10 @@ describe('react app preset', () => {
 
   it('requires .js or .jsx extensions on relative imports', async () => {
     expect(await importRules('test/test.react-imports.tsx', reactApp)).toEqual({
-      'static ./test.react-button': ['import-extensions/require-extensions'],
-      'static ./test.react-button.tsx': ['import/extensions'],
-      'dynamic ./test.react-button': ['no-restricted-syntax'],
-      'dynamic ./test.react-button.tsx': ['import/extensions'],
+      'static ./test.react-button': ['n/file-extension-in-import'],
+      'static ./test.react-button.tsx': ['import/extensions', 'n/file-extension-in-import'],
+      'dynamic ./test.react-button': ['n/file-extension-in-import'],
+      'dynamic ./test.react-button.tsx': ['import/extensions', 'n/file-extension-in-import'],
     });
   });
 });

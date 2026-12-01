@@ -1,10 +1,9 @@
-import { fixupPluginRules } from '@eslint/compat';
 import eslintPluginJs from '@eslint/js';
 import type { Linter } from 'eslint';
 import type { Config } from 'eslint/config';
 import { defineConfig } from 'eslint/config';
 import eslintPluginImport from 'eslint-plugin-import';
-import eslintPluginImportExtension from 'eslint-plugin-import-extensions';
+import eslintPluginN from 'eslint-plugin-n';
 import eslintPluginSimpleImportSort from 'eslint-plugin-simple-import-sort';
 import eslintPluginUnusedImports from 'eslint-plugin-unused-imports';
 import eslintTs from 'typescript-eslint';
@@ -57,15 +56,13 @@ export interface TypescriptOptions {
   typeChecked?: boolean;
   // Lint `.jsx` / `.tsx` files as well, e.g. for React apps.
   jsx?: boolean;
-  // Extensions relative imports must end with, the first one used by the autofix. An empty
-  // list forbids extensions instead, e.g. for Next.js apps importing `./Button`.
-  importExtensions?: readonly string[];
+  // Whether relative imports end with the emitted extension (`./Button.js`, or `./Button.jsx`
+  // for `.tsx` sources), or must not have any, e.g. for Next.js apps importing `./Button`.
+  importExtensions?: 'always' | 'never';
 }
 
-// relative specifiers (`\x2F` is `/`, esquery-safe), with any or a script extension
-const relativePattern = '^\\.{1,2}\\x2F';
-const anyExtensionPattern = '\\.\\w+$';
-const scriptExtensionPattern = `${relativePattern}.*\\.(c|m)?(j|t)sx?$`;
+// relative specifiers (`\x2F` is `/`, esquery-safe) with a script extension
+const scriptExtensionPattern = '^\\.{1,2}\\x2F.*\\.(c|m)?(j|t)sx?$';
 const scriptExtensionMessage = 'Relative imports must not end with a script extension.';
 
 // JavaScript / TypeScript base config, parametrised by runtime target.
@@ -77,7 +74,7 @@ const scriptExtensionMessage = 'Relative imports must not end with a script exte
 // recognised rather than flagged as unresolved.
 export function typescript(
   runtime: 'node' | 'bun',
-  { typeChecked = false, jsx = false, importExtensions = ['js'] }: TypescriptOptions = {}
+  { typeChecked = false, jsx = false, importExtensions = 'always' }: TypescriptOptions = {}
 ): ConfigWithExtends {
   return {
     files: jsx ? ['**/*.js', '**/*.jsx', '**/*.ts', '**/*.tsx'] : ['**/*.js', '**/*.ts'],
@@ -90,7 +87,7 @@ export function typescript(
     plugins: {
       'simple-import-sort': eslintPluginSimpleImportSort,
       'unused-imports': eslintPluginUnusedImports,
-      'import-extensions': fixupPluginRules(eslintPluginImportExtension),
+      n: eslintPluginN,
     },
     // type-aware rules need a program; projectService (tseslint v8) auto-discovers tsconfig
     languageOptions: {
@@ -116,27 +113,10 @@ export function typescript(
       // import sorting
       'simple-import-sort/imports': ['error', { groups: importSortGroups }],
       'simple-import-sort/exports': 'error',
-      // import extensions
-      ...(importExtensions.length > 0
-        ? {
-            'import-extensions/require-extensions': [
-              'error',
-              { expectedExtensions: importExtensions },
-            ],
-            'import-extensions/require-index': ['error', { expectedExtensions: importExtensions }],
-            // `import-extensions` skips dynamic imports
-            'no-restricted-syntax': [
-              'error',
-              {
-                selector: `ImportExpression > Literal.source[value=/${relativePattern}/]:not([value=/${anyExtensionPattern}/])`,
-                message: `Relative imports must end with ${importExtensions.map(extension => `.${extension}`).join(' or ')}.`,
-              },
-            ],
-          }
-        : {
-            'import-extensions/require-extensions': 'off',
-            'import-extensions/require-index': 'off',
-          }),
+      // import extensions, static and dynamic ones, resolved from the source to the emitted file
+      ...(importExtensions === 'always' && {
+        'n/file-extension-in-import': ['error', 'always'],
+      }),
 
       // import rules
       'import/enforce-node-protocol-usage': ['error', 'always'], // enforce node: import prefix
@@ -148,17 +128,13 @@ export function typescript(
       'import/extensions': [
         'error',
         'ignorePackages',
-        importExtensions.length > 0
-          ? {
-              ts: 'never',
-              ...(jsx && { tsx: 'never' }),
-              ...Object.fromEntries(importExtensions.map(extension => [extension, 'always'])),
-            }
+        importExtensions === 'always'
+          ? { js: 'always', ts: 'never', ...(jsx && { jsx: 'always', tsx: 'never' }) }
           : { js: 'never', ts: 'never', ...(jsx && { jsx: 'never', tsx: 'never' }) },
       ],
       // `import/extensions` misses e.g. `./Button.js` resolving to `Button.tsx`, and dynamic
       // imports entirely
-      ...(importExtensions.length === 0 && {
+      ...(importExtensions === 'never' && {
         'no-restricted-imports': [
           'error',
           { patterns: [{ regex: scriptExtensionPattern, message: scriptExtensionMessage }] },

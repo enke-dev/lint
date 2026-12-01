@@ -9,7 +9,7 @@ import type { FlatConfig } from '../../configs/eslint/typescript.config.js';
 // Next.js app: like `reactApp`, plus Next.js (core web vitals) rules. Relative imports go
 // without extensions, as is common in Next.js apps (Turbopack resolves no `.js` to `.ts`).
 export const nextApp: FlatConfig = defineConfig([
-  ...createNode({ jsx: true, importExtensions: [] }),
+  ...createNode({ jsx: true, importExtensions: 'never' }),
   ...react,
   ...next,
   ...json,
@@ -17,7 +17,7 @@ export const nextApp: FlatConfig = defineConfig([
 
 // Same as `nextApp`, plus type-aware rules (needs a tsconfig; see `TypescriptOptions`).
 export const nextAppTypeChecked: FlatConfig = defineConfig([
-  ...createNode({ jsx: true, importExtensions: [], typeChecked: true }),
+  ...createNode({ jsx: true, importExtensions: 'never', typeChecked: true }),
   ...reactTypeChecked,
   ...next,
   ...json,

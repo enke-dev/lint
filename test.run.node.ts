@@ -31,7 +31,7 @@ async function runPrettierOnFile(filePath: string): Promise<boolean> {
 async function runStylelintOnFile(filePath: string, fix = false): Promise<Stylelint.LintResult> {
   const untouchedFile = await readFile(filePath, 'utf-8');
   // @ts-expect-error -- we need to import the source type script file here
-  // eslint-disable-next-line import/extensions
+  // eslint-disable-next-line import/extensions, n/file-extension-in-import
   const { defineConfig } = await import('./stylelint.config.ts');
   const config = defineConfig({ cssCustomPropertyPrefix: 'your-prefix' });
   const { results } = await Stylelint.lint({ files: filePath, config, fix, formatter: 'json' });

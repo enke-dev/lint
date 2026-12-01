@@ -123,11 +123,11 @@ Available configs:
 
 `node` and `bun` are also available as factories, `createNode()` and `createBun()`, taking these options:
 
-| Option             | Default  | Effect                                                                                                  |
-| ------------------ | -------- | ------------------------------------------------------------------------------------------------------- |
-| `typeChecked`      | `false`  | Type-aware rules, see [Type-aware linting](#type-aware-linting).                                        |
-| `jsx`              | `false`  | Lint `.jsx` / `.tsx` files as well.                                                                     |
-| `importExtensions` | `['js']` | Extensions relative imports (static and dynamic) must end with; `[]` forbids script extensions instead. |
+| Option             | Default    | Effect                                                                                                                      |
+| ------------------ | ---------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `typeChecked`      | `false`    | Type-aware rules, see [Type-aware linting](#type-aware-linting).                                                            |
+| `jsx`              | `false`    | Lint `.jsx` / `.tsx` files as well.                                                                                         |
+| `importExtensions` | `'always'` | Relative imports (static and dynamic) end with the emitted extension, `.js` or `.jsx`; `'never'` forbids script extensions. |
 
 `react` and `next` bring rules only, so combine them with a base covering `.jsx` / `.tsx` — e.g. a Next.js app with its own chunks:
 
@@ -140,7 +140,7 @@ import { createNode } from '@enke.dev/lint/eslint/node';
 import { react } from '@enke.dev/lint/eslint/react';
 
 export default defineConfig([
-  ...createNode({ jsx: true, importExtensions: [] }),
+  ...createNode({ jsx: true, importExtensions: 'never' }),
   ...react,
   ...next,
   ...json,
@@ -148,7 +148,7 @@ export default defineConfig([
 ```
 
 > [!NOTE]
-> The import extension checks partly use `no-restricted-imports` and `no-restricted-syntax`. Configuring either rule yourself replaces these checks, as ESLint does not merge rule options.
+> With `importExtensions: 'never'`, the import extension checks use `no-restricted-imports` and `no-restricted-syntax`. Configuring either rule yourself replaces these checks, as ESLint does not merge rule options.
 
 ### Type-aware linting
 
