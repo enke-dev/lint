@@ -19,7 +19,7 @@ For Typescript support, additionally install:
 npm i -D jiti typescript@6.0.3 typescript-eslint
 ```
 
-Versions are given where the latest release is not supported yet.
+Versions are given where the latest release is not supported yet. These commands are run as is by the [consumer tests](#development), with npm, pnpm and bun.
 
 For React and Next.js support (the `react` / `next` configs and the `reactApp` / `nextApp` presets), additionally install:
 
@@ -234,3 +234,5 @@ This runs two suites:
 
 - `npm run test:node` — the native Node test runner against obviously faulty code in the `test` directory (default/legacy config, prettier, stylelint).
 - `npm run test:bun` — the bun test runner (`test.run.bun.ts`), which exercises the `bun` and type-checked configs against the source directly (bun resolves `.js`→`.ts`, so no build is needed). Requires [bun](https://bun.sh/).
+
+Separately, `npm run test:consumers` (`test.run.consumers.ts`) packs the package and installs it into the fixture projects in [`test/consumers/`](test/consumers/) with npm, pnpm and bun, as described in [Install packages](#install-packages). Every preset then has to lint the clean sources without any message and report the expected rules on the flawed ones. It needs network access and runs per package manager in CI; limit it locally with e.g. `CONSUMER_PMS=pnpm,bun npm run test:consumers`.

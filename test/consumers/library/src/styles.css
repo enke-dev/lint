@@ -1,0 +1,10 @@
+:root {
+  --consumer-gap: 8px;
+}
+
+.card {
+  display: block;
+  padding: var(--consumer-gap);
+
+  color: black;
+}

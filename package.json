@@ -79,9 +79,10 @@
     "check": "tsc -p tsconfig.build.json --noEmit",
     "lint": "eslint -c test.eslint.config.ts .",
     "format": "eslint -c test.eslint.config.ts --fix .",
-    "test": "run-p -ns test:*",
+    "test": "run-p -ns test:node test:bun",
     "test:node": "node --experimental-strip-types --test test.run.node.ts",
     "test:bun": "bun test ./test.run.bun.ts",
+    "test:consumers": "node --experimental-strip-types --test test.run.consumers.ts",
     "inspect": "eslint-config-inspector --config eslint.config.ts",
     "dev": "tsc -p tsconfig.build.json --watch",
     "build": "rm -rf dist && tsc -p tsconfig.build.json"

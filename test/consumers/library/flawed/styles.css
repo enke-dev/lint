@@ -1,0 +1,11 @@
+/* unsorted, ungrouped */
+:host {
+  height: auto;
+  display: block;
+  color: red;
+}
+
+/* missing prefix, duplicate selector */
+:host {
+  --gap: 10px;
+}

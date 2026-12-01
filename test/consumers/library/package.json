@@ -1,0 +1,5 @@
+{
+  "name": "consumer-library",
+  "private": true,
+  "type": "module"
+}
