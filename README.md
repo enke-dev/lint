@@ -67,7 +67,7 @@ Available presets:
 | `@enke.dev/lint/eslint/presets/react-app`    | `reactApp`    | `node`¹ + `react` + `json`          |
 | `@enke.dev/lint/eslint/presets/next-app`     | `nextApp`     | `node`¹ + `react` + `next` + `json` |
 
-¹ Relative imports differ by preset: `reactApp` requires the extension tsc emits, `.js` (`./Button.js`), or `.jsx` with `jsx: preserve`. `nextApp` forbids extensions (`./Button`), as is common in Next.js apps — Turbopack does not resolve `.js` specifiers to `.ts` sources. Path aliases from the `tsconfig.json` (e.g. `@/*`) resolve as usual.
+¹ Relative imports differ by preset: `reactApp` requires the extension tsc emits, `.js` (`./Button.js`), or `.jsx` with `jsx: preserve`. `nextApp` forbids extensions (`./Button`), as is common in Next.js apps — Turbopack does not resolve `.js` specifiers to `.ts` sources. Path aliases from the `tsconfig.json` (e.g. `@/*`) resolve as usual. Files of packages keep their extension (`some-package/dist/de.js`), as exports maps resolve them literally.
 
 > [!NOTE]
 > The `frontend` preset (`@enke.dev/lint/eslint/presets/frontend`) is **deprecated** and was renamed to `litApp`; it remains available as an alias for now.
@@ -125,11 +125,11 @@ Available configs:
 
 `node` and `bun` are also available as factories, `createNode()` and `createBun()`, taking these options:
 
-| Option             | Default    | Effect                                                                                                                      |
-| ------------------ | ---------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `typeChecked`      | `false`    | Type-aware rules, see [Type-aware linting](#type-aware-linting).                                                            |
-| `jsx`              | `false`    | Lint `.jsx` / `.tsx` files as well.                                                                                         |
-| `importExtensions` | `'always'` | Relative imports (static and dynamic) end with the emitted extension, `.js` or `.jsx`; `'never'` forbids script extensions. |
+| Option             | Default    | Effect                                                                                                                                                   |
+| ------------------ | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `typeChecked`      | `false`    | Type-aware rules, see [Type-aware linting](#type-aware-linting).                                                                                         |
+| `jsx`              | `false`    | Lint `.jsx` / `.tsx` files as well.                                                                                                                      |
+| `importExtensions` | `'always'` | Relative imports (static and dynamic) end with the emitted extension, `.js` or `.jsx`; `'never'` forbids script extensions, except on files of packages. |
 
 `react` and `next` bring rules only, so combine them with a base covering `.jsx` / `.tsx` — e.g. a Next.js app with its own chunks:
 

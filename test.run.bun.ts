@@ -57,11 +57,7 @@ async function importRules(
   filePath: string,
   config: FlatConfig
 ): Promise<Record<string, string[]>> {
-  const importRuleIds = [
-    'n/file-extension-in-import',
-    'import/extensions',
-    'import/no-unresolved',
-  ];
+  const importRuleIds = ['n/file-extension-in-import', 'import/extensions', 'import/no-unresolved'];
   const lines = (await readFile(filePath, 'utf-8')).split('\n');
   const { messages } = await lint(filePath, config);
   return messages
@@ -193,7 +189,7 @@ describe('next app preset', () => {
     expect(await eslint.isPathIgnored('apps/web/app/page.tsx')).toBe(false);
   });
 
-  it('forbids extensions on relative imports', async () => {
+  it('forbids extensions on relative imports, not on files of packages', async () => {
     expect(await importRules('test/test.react-imports.tsx', config)).toEqual({
       'static ./test.react-button.js': ['import/extensions'],
       'static ./test.react-button.jsx': ['import/extensions'],

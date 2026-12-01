@@ -11,3 +11,9 @@ export const lazyButtons = [
   () => import('./test.react-button.jsx'),
   () => import('./test.react-button.tsx'),
 ];
+
+// files of packages, whose exports maps need them as they are
+export const packageFiles = [
+  () => import('@html-eslint/eslint-plugin/lib/index.js'),
+  () => import('eslint-plugin-n/lib/index.js'),
+];

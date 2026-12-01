@@ -135,7 +135,15 @@ export function typescript(
         'ignorePackages',
         importExtensions === 'always'
           ? { js: 'always', ts: 'never', ...(jsx && { jsx: 'always', tsx: 'never' }) }
-          : { js: 'never', ts: 'never', ...(jsx && { jsx: 'never', tsx: 'never' }) },
+          : {
+              pattern: { js: 'never', ts: 'never', ...(jsx && { jsx: 'never', tsx: 'never' }) },
+              // `ignorePackages` spares packages a missing extension only; files of packages stay
+              // as written, as exports maps resolve them literally (`@/` and `~/` are aliases)
+              pathGroupOverrides: [
+                { pattern: '@?*/**', action: 'ignore' },
+                { pattern: '[!.@~]*/**', action: 'ignore' },
+              ],
+            },
       ],
       'prettier/prettier': ['error', {}, { usePrettierrc: true }],
 
