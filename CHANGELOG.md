@@ -1,5 +1,18 @@
 # @enke/lint
 
+# [0.14.0](https://github.com/enke-dev/lint/compare/0.13.24...0.14.0) (2026-12-01)
+
+### Bug Fixes
+
+* cap prettier at 3.9 ([d423705](https://github.com/enke-dev/lint/commit/d4237051a861ce50a1cd10726fe6514af7ca7302))
+* drop the package's tsconfig root from the default config ([f53bb7d](https://github.com/enke-dev/lint/commit/f53bb7d33cb45b714b7656669309acea52e85182))
+* replace deprecated eslint-plugin-import-extensions with eslint-plugin-n ([47d283d](https://github.com/enke-dev/lint/commit/47d283dc5e2e5cf4cb2d44ba379a3ca26c6a6247))
+* replace eslint-plugin-import with eslint-plugin-import-x ([5abbbe4](https://github.com/enke-dev/lint/commit/5abbbe42c7931b9e0b8e4160a06e1789a86445ad))
+
+### Features
+
+* add React and Next.js presets ([23fe771](https://github.com/enke-dev/lint/commit/23fe7710ebbbd1809494bffd4567a6c99e9d1e14))
+
 ## [0.13.24](https://github.com/enke-dev/lint/compare/0.13.23...0.13.24) (2026-12-01)
 
 ## [0.13.23](https://github.com/enke-dev/lint/compare/0.13.22...0.13.23) (2026-11-25)
