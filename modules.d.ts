@@ -16,18 +16,6 @@ declare module 'eslint-plugin-html' {
   export default plugin;
 }
 
-declare module 'eslint-plugin-import' {
-  import type { Linter } from 'eslint';
-
-  export const js: {
-    readonly flatConfigs: {
-      readonly recommended: { readonly rules: Readonly<Linter.RulesRecord> };
-    };
-  };
-
-  export default js;
-}
-
 declare module 'eslint-plugin-lit-a11y' {
   import type { ESLint, Linter } from 'eslint';
 

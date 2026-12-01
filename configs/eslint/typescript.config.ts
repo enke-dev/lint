@@ -2,13 +2,23 @@ import eslintPluginJs from '@eslint/js';
 import type { Linter } from 'eslint';
 import type { Config } from 'eslint/config';
 import { defineConfig } from 'eslint/config';
-import eslintPluginImport from 'eslint-plugin-import';
+import { createTypeScriptImportResolver } from 'eslint-import-resolver-typescript';
+import { importX } from 'eslint-plugin-import-x';
 import eslintPluginN from 'eslint-plugin-n';
 import eslintPluginSimpleImportSort from 'eslint-plugin-simple-import-sort';
 import eslintPluginUnusedImports from 'eslint-plugin-unused-imports';
 import eslintTs from 'typescript-eslint';
 
 export type FlatConfig = ReturnType<typeof defineConfig>;
+
+// eslint-plugin-import-x is registered as `import`, so rule ids, disable comments and overrides
+// stay as they were with eslint-plugin-import
+const importRecommended: Linter.RulesRecord = Object.fromEntries(
+  Object.entries(importX.flatConfigs.recommended.rules ?? {}).map(([rule, entry]) => [
+    rule.replace(/^import-x\//, 'import/'),
+    entry,
+  ])
+);
 
 // `eslint/config` only re-exports the flattened `Config`; the extends-capable variant
 // accepted inside `defineConfig()` is derived from its parameter type (dropping the
@@ -61,10 +71,6 @@ export interface TypescriptOptions {
   importExtensions?: 'always' | 'never';
 }
 
-// relative specifiers (`\x2F` is `/`, esquery-safe) with a script extension
-const scriptExtensionPattern = '^\\.{1,2}\\x2F.*\\.(c|m)?(j|t)sx?$';
-const scriptExtensionMessage = 'Relative imports must not end with a script extension.';
-
 // JavaScript / TypeScript base config, parametrised by runtime target.
 //
 // Relative imports carry the emitted `.js` extension by default: tsc emits `.js`, and
@@ -82,9 +88,9 @@ export function typescript(
       eslintPluginJs.configs.recommended,
       ...(typeChecked ? eslintTs.configs.strictTypeChecked : eslintTs.configs.strict),
       ...(typeChecked ? eslintTs.configs.stylisticTypeChecked : eslintTs.configs.stylistic),
-      eslintPluginImport.flatConfigs.recommended,
     ],
     plugins: {
+      import: importX,
       'simple-import-sort': eslintPluginSimpleImportSort,
       'unused-imports': eslintPluginUnusedImports,
       n: eslintPluginN,
@@ -94,9 +100,7 @@ export function typescript(
       parserOptions: typeChecked ? { ...parserOptions, projectService: true } : parserOptions,
     },
     settings: {
-      'import/resolver': {
-        typescript: runtime === 'bun' ? { bun: true, node: true } : { node: true },
-      },
+      'import-x/resolver-next': [createTypeScriptImportResolver({ bun: runtime === 'bun' })],
     },
     rules: {
       // formatting
@@ -119,7 +123,8 @@ export function typescript(
       }),
 
       // import rules
-      'import/enforce-node-protocol-usage': ['error', 'always'], // enforce node: import prefix
+      ...importRecommended,
+      'n/prefer-node-protocol': 'error', // enforce node: import prefix
       'import/consistent-type-specifier-style': ['error', 'prefer-top-level'], // type imports
       'import/first': 'error',
       'import/newline-after-import': 'error',
@@ -132,21 +137,6 @@ export function typescript(
           ? { js: 'always', ts: 'never', ...(jsx && { jsx: 'always', tsx: 'never' }) }
           : { js: 'never', ts: 'never', ...(jsx && { jsx: 'never', tsx: 'never' }) },
       ],
-      // `import/extensions` misses e.g. `./Button.js` resolving to `Button.tsx`, and dynamic
-      // imports entirely
-      ...(importExtensions === 'never' && {
-        'no-restricted-imports': [
-          'error',
-          { patterns: [{ regex: scriptExtensionPattern, message: scriptExtensionMessage }] },
-        ],
-        'no-restricted-syntax': [
-          'error',
-          {
-            selector: `ImportExpression > Literal.source[value=/${scriptExtensionPattern}/]`,
-            message: scriptExtensionMessage,
-          },
-        ],
-      }),
       'prettier/prettier': ['error', {}, { usePrettierrc: true }],
 
       // unused imports

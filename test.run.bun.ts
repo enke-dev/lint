@@ -61,8 +61,6 @@ async function importRules(
     'n/file-extension-in-import',
     'import/extensions',
     'import/no-unresolved',
-    'no-restricted-imports',
-    'no-restricted-syntax',
   ];
   const lines = (await readFile(filePath, 'utf-8')).split('\n');
   const { messages } = await lint(filePath, config);
@@ -92,7 +90,7 @@ describe('base config', () => {
   it('forbids extensions on static and dynamic relative imports when configured', async () => {
     const config = createNode({ importExtensions: 'never' });
     expect(await importRules('test/test.imports.ts', config)).toEqual({
-      'dynamic ./test.answer.js': ['no-restricted-syntax'],
+      'dynamic ./test.answer.js': ['import/extensions'],
     });
   });
 });
@@ -197,12 +195,12 @@ describe('next app preset', () => {
 
   it('forbids extensions on relative imports', async () => {
     expect(await importRules('test/test.react-imports.tsx', config)).toEqual({
-      'static ./test.react-button.js': ['no-restricted-imports'],
-      'static ./test.react-button.jsx': ['no-restricted-imports'],
-      'static ./test.react-button.tsx': ['no-restricted-imports', 'import/extensions'],
-      'dynamic ./test.react-button.js': ['no-restricted-syntax'],
-      'dynamic ./test.react-button.jsx': ['no-restricted-syntax'],
-      'dynamic ./test.react-button.tsx': ['import/extensions', 'no-restricted-syntax'],
+      'static ./test.react-button.js': ['import/extensions'],
+      'static ./test.react-button.jsx': ['import/extensions'],
+      'static ./test.react-button.tsx': ['import/extensions'],
+      'dynamic ./test.react-button.js': ['import/extensions'],
+      'dynamic ./test.react-button.jsx': ['import/extensions'],
+      'dynamic ./test.react-button.tsx': ['import/extensions'],
     });
   });
 });
