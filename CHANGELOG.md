@@ -1,5 +1,11 @@
 # @enke/lint
 
+## [0.14.1](https://github.com/enke-dev/lint/compare/0.14.0...0.14.1) (2026-12-02)
+
+### Bug Fixes
+
+* keep extensions on files of packages with importExtensions never ([0082f53](https://github.com/enke-dev/lint/commit/0082f5377da805069c3da63b2d4ba97a2bcc6f61))
+
 # [0.14.0](https://github.com/enke-dev/lint/compare/0.13.24...0.14.0) (2026-12-01)
 
 ### Bug Fixes
