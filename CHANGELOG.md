@@ -1,5 +1,11 @@
 # @enke/lint
 
+## [0.14.2](https://github.com/enke-dev/lint/compare/0.14.1...0.14.2) (2026-12-03)
+
+### Bug Fixes
+
+* allow numbers, booleans and void arrow shorthands when type-checked ([0c8aecf](https://github.com/enke-dev/lint/commit/0c8aecf80f7db38f1f2df41fbb24489b79ab67e9))
+
 ## [0.14.1](https://github.com/enke-dev/lint/compare/0.14.0...0.14.1) (2026-12-02)
 
 ### Bug Fixes
