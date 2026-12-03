@@ -151,7 +151,7 @@ export default defineConfig([
 
 ### Type-aware linting
 
-By default the rules are syntactic only (typescript-eslint `strict` + `stylistic`), so no `tsconfig` is required. Every TypeScript base — the `node` / `bun` single configs and all presets — and the `react` config additionally ship a **type-checked** variant that enables the type-aware rule sets (`strictTypeChecked` + `stylisticTypeChecked`, e.g. `no-floating-promises`, `no-misused-promises`, `await-thenable`).
+By default the rules are syntactic only (typescript-eslint `strict` + `stylistic`), so no `tsconfig` is required. Every TypeScript base — the `node` / `bun` single configs and all presets — and the `react` config additionally ship a **type-checked** variant that enables the type-aware rule sets (`strictTypeChecked` + `stylisticTypeChecked`, e.g. `no-floating-promises`, `no-misused-promises`, `await-thenable`). Two common idioms stay allowed: numbers and booleans in template literals, and void returned from an arrow shorthand (`onClick={() => setOpen(false)}`).
 
 Each variant is an extra export from the same module — just add the `TypeChecked` suffix:
 

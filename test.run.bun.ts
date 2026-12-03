@@ -45,6 +45,23 @@ describe('type-aware linting', () => {
       '@typescript-eslint/no-floating-promises'
     );
   });
+
+  it('allows numbers and booleans in templates and void from arrow shorthands, nothing else', async () => {
+    const lines = (await readFile('test/test.type-checked-idioms.ts', 'utf-8')).split('\n');
+    const { messages } = await lint('test/test.type-checked-idioms.ts', nodeTypeChecked);
+    const rules = [
+      '@typescript-eslint/restrict-template-expressions',
+      '@typescript-eslint/no-confusing-void-expression',
+    ];
+    expect(
+      messages
+        .filter(({ ruleId }) => ruleId !== null && rules.includes(ruleId))
+        .map(({ line, ruleId }) => `${lines[line - 1]?.split(' = ')[0]}: ${ruleId}`)
+    ).toEqual([
+      'export const broken: @typescript-eslint/restrict-template-expressions',
+      'export const confusing: @typescript-eslint/no-confusing-void-expression',
+    ]);
+  });
 });
 
 async function ruleIds(filePath: string, config: FlatConfig): Promise<string[]> {

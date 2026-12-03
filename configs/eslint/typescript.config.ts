@@ -114,6 +114,27 @@ export function typescript(
       semi: ['error', 'always'],
       'no-console': 'error',
 
+      // type-aware rules, relaxed where `strictTypeChecked` flags common idioms
+      ...(typeChecked && {
+        // `onClick={() => setOpen(false)}`
+        '@typescript-eslint/no-confusing-void-expression': [
+          'error',
+          { ignoreArrowShorthand: true },
+        ],
+        // numbers and booleans render as expected, nullish values do not
+        '@typescript-eslint/restrict-template-expressions': [
+          'error',
+          {
+            allowAny: false,
+            allowBoolean: true,
+            allowNever: false,
+            allowNullish: false,
+            allowNumber: true,
+            allowRegExp: false,
+          },
+        ],
+      }),
+
       // import sorting
       'simple-import-sort/imports': ['error', { groups: importSortGroups }],
       'simple-import-sort/exports': 'error',
