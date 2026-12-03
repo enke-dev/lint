@@ -33,8 +33,9 @@ jobs:
         run: npm run check
       - name: Lint
         run: npm run lint
+      # consumers run in their own jobs below
       - name: Test
-        run: npm run test
+        run: npm run test:node && npm run test:bun
 
   # installs the packed package into the fixture projects in test/consumers/ per package
   # manager, as consumers would (test.run.consumers.ts)

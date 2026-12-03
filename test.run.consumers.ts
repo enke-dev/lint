@@ -60,10 +60,25 @@ export default defineConfig({ cssCustomPropertyPrefix: 'consumer' });
 const installTimeout = 300_000;
 const lintTimeout = 120_000;
 
-const pnpm = 'pnpm@12.25.1';
 const installCommands: Record<PackageManager, (packages: string[]) => [string, string[]]> = {
-  npm: packages => ['npm', ['install', '--save-dev', '--no-audit', '--no-fund', ...packages]],
-  pnpm: packages => ['npx', ['--yes', pnpm, 'add', '--save-dev', ...packages]],
+  npm: packages => [
+    'npm',
+    [
+      'install',
+      '--save-dev',
+      '--no-audit',
+      '--no-fund',
+      '--fetch-timeout=30000',
+      '--fetch-retries=4',
+      ...packages,
+    ],
+  ],
+  // a devDependency, found on the PATH of npm scripts; takes settings only via `--config.`
+  pnpm: packages => [
+    'pnpm',
+    ['add', '--save-dev', '--config.fetch-timeout=30000', '--config.fetch-retries=4', ...packages],
+  ],
+  // has no fetch timeout or retry options
   bun: packages => ['bun', ['add', '--dev', ...packages]],
 };
 

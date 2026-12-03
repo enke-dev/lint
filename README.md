@@ -230,9 +230,8 @@ This repo self-tests the configuration by linting itself: `npm run lint`.\
 Therefore, a `test.eslint.config.ts` is used.
 
 And additionally, naive tests are in place to check that the linter actually finds issues: `npm run test`.\
-This runs two suites:
+This runs three suites:
 
 - `npm run test:node` — the native Node test runner against obviously faulty code in the `test` directory (default/legacy config, prettier, stylelint).
 - `npm run test:bun` — the bun test runner (`test.run.bun.ts`), which exercises the `bun` and type-checked configs against the source directly (bun resolves `.js`→`.ts`, so no build is needed). Requires [bun](https://bun.sh/).
-
-Separately, `npm run test:consumers` (`test.run.consumers.ts`) packs the package and installs it into the fixture projects in [`test/consumers/`](test/consumers/) with npm, pnpm and bun, as described in [Install packages](#install-packages). Every preset then has to lint the clean sources without any message and report the expected rules on the flawed ones. It needs network access and runs per package manager in CI; limit it locally with e.g. `CONSUMER_PMS=pnpm,bun npm run test:consumers`.
+- `npm run test:consumers` — packs the package and installs it into the fixture projects in [`test/consumers/`](test/consumers/) with npm, pnpm and bun (`test.run.consumers.ts`), as described in [Install packages](#install-packages). Every preset then has to lint the clean sources without any message and report the expected rules on the flawed ones. Needs network access and runs per package manager in CI; limit it locally with e.g. `CONSUMER_PMS=pnpm,bun npm run test:consumers`.
