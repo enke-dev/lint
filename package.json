@@ -95,9 +95,6 @@
   "publishConfig": {
     "access": "public"
   },
-  "overrides": {
-    "prettier": "$prettier"
-  },
   "peerDependencies": {
     "@awmottaz/prettier-plugin-void-html": "^2.3.0",
     "@eslint-react/eslint-plugin": "^5.30.7",
