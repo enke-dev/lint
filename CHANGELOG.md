@@ -1,5 +1,11 @@
 # @enke/lint
 
+## [0.14.3](https://github.com/enke-dev/lint/compare/0.14.2...0.14.3) (2026-12-09)
+
+### Bug Fixes
+
+* drop prettier override ([9e9d622](https://github.com/enke-dev/lint/commit/9e9d622d1f9f8cd9f69ef94ef6d3f85d48dbd881))
+
 ## [0.14.2](https://github.com/enke-dev/lint/compare/0.14.1...0.14.2) (2026-12-03)
 
 ### Bug Fixes
