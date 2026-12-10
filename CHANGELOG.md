@@ -1,5 +1,7 @@
 # @enke/lint
 
+## [0.14.4](https://github.com/enke-dev/lint/compare/0.14.3...0.14.4) (2026-12-10)
+
 ## [0.14.3](https://github.com/enke-dev/lint/compare/0.14.2...0.14.3) (2026-12-09)
 
 ### Bug Fixes
