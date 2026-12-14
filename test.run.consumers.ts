@@ -73,7 +73,7 @@ const installCommands: Record<PackageManager, (packages: string[]) => [string, s
       ...packages,
     ],
   ],
-  // a devDependency, found on the PATH of npm scripts; takes settings only via `--config.`
+  // a devDependency, found on the PATH of package scripts; takes settings only via `--config.`
   pnpm: packages => [
     'pnpm',
     ['add', '--save-dev', '--config.fetch-timeout=30000', '--config.fetch-retries=4', ...packages],
@@ -82,7 +82,7 @@ const installCommands: Record<PackageManager, (packages: string[]) => [string, s
   bun: packages => ['bun', ['add', '--dev', ...packages]],
 };
 
-// the README's install commands, e.g. `npm i -D eslint prettier@3.9 # comment`
+// the README's install commands, e.g. `npm i -D jiti typescript@6.0.3 # comment`
 const readme = await readFile('README.md', 'utf-8');
 const readmeInstalls = [...readme.matchAll(/^npm i -D ([^#\n]+)/gm)].map(([, packages]) =>
   packages.trim().split(/\s+/)
@@ -195,9 +195,9 @@ const projects: Project[] = [
   },
 ];
 
-// as released: built into `dist/`, packed with the published files only
+// as released: built into `dist/`, packed with the published files only (by npm, which publishes)
 async function pack(directory: string): Promise<string> {
-  await exec('npm', ['run', 'build']);
+  await exec('bun', ['run', 'build']);
   const { stdout } = await exec('npm', [
     'pack',
     '--json',

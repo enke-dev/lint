@@ -10,7 +10,7 @@ In the near future this might hold a configuration for [Oxlint](https://oxc.rs/d
 Make sure to install the necessary peer dependencies:
 
 ```bash
-npm i -D @enke.dev/lint eslint prettier@3.9 @awmottaz/prettier-plugin-void-html
+npm i -D @enke.dev/lint eslint prettier @awmottaz/prettier-plugin-void-html
 ```
 
 For Typescript support, additionally install:
@@ -223,15 +223,15 @@ For now, [no TypeScript support](https://github.com/stylelint/stylelint/issues/4
 
 Prerequisites:
 
-- **Node** — version pinned in [`.node-version`](.node-version) (use `nvm`/`fnm` to match it).
-- **[bun](https://bun.sh/)** — required for the `test:bun` suite; install it globally (`curl -fsSL https://bun.sh/install | bash`).
+- **[bun](https://bun.sh/)** — the package manager, version pinned in `packageManager`; install it globally (`curl -fsSL https://bun.sh/install | bash`), then `bun install`.
+- **Node** — version pinned in [`.node-version`](.node-version) (use `nvm`/`fnm` to match it), for the `test:node` and `test:consumers` suites.
 
-This repo self-tests the configuration by linting itself: `npm run lint`.\
+This repo self-tests the configuration by linting itself: `bun run lint`.\
 Therefore, a `test.eslint.config.ts` is used.
 
-And additionally, naive tests are in place to check that the linter actually finds issues: `npm run test`.\
+And additionally, naive tests are in place to check that the linter actually finds issues: `bun run test`.\
 This runs three suites:
 
-- `npm run test:node` — the native Node test runner against obviously faulty code in the `test` directory (default/legacy config, prettier, stylelint).
-- `npm run test:bun` — the bun test runner (`test.run.bun.ts`), which exercises the `bun` and type-checked configs against the source directly (bun resolves `.js`→`.ts`, so no build is needed). Requires [bun](https://bun.sh/).
-- `npm run test:consumers` — packs the package and installs it into the fixture projects in [`test/consumers/`](test/consumers/) with npm, pnpm and bun (`test.run.consumers.ts`), as described in [Install packages](#install-packages). Every preset then has to lint the clean sources without any message and report the expected rules on the flawed ones. Needs network access and runs per package manager in CI; limit it locally with e.g. `CONSUMER_PMS=pnpm,bun npm run test:consumers`.
+- `bun run test:node` — the native Node test runner against obviously faulty code in the `test` directory (default/legacy config, prettier, stylelint).
+- `bun run test:bun` — the bun test runner (`test.run.bun.ts`), which exercises the `bun` and type-checked configs against the source directly (bun resolves `.js`→`.ts`, so no build is needed).
+- `bun run test:consumers` — packs the package and installs it into the fixture projects in [`test/consumers/`](test/consumers/) with npm, pnpm and bun (`test.run.consumers.ts`), as described in [Install packages](#install-packages). Every preset then has to lint the clean sources without any message and report the expected rules on the flawed ones. Needs network access and runs per package manager in CI; limit it locally with e.g. `CONSUMER_PMS=pnpm,bun bun run test:consumers`.
